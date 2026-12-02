@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temperature Converter | Task 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(23, 33, 64, 0.78);
+      --input-bg: rgba(11, 16, 32, 0.75);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #06b6d4;
+      --border: rgba(148, 163, 184, 0.18);
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --error-border: rgba(248, 113, 113, 0.45);
+      --error-text: #fca5a5;
+      --success-border: rgba(34, 211, 238, 0.35);
+      --radius: 20px;
+      --shadow: 0 24px 50px rgba(2, 6, 23, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(99, 102, 241, 0.24), transparent 40%),
+        radial-gradient(circle at 85% 22%, rgba(6, 182, 212, 0.18), transparent 38%),
+        var(--bg);
+    }
+
+    .converter-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.65rem, 3.5vw, 2.1rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn-convert {
+      flex: 1;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-convert:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 15px 30px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-clear {
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-clear:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    .message-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .message-box.show {
+      display: block;
+    }
+
+    .results-panel {
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: border-color 0.25s ease;
+    }
+
+    .results-panel.active {
+      border-color: var(--success-border);
+    }
+
+    .results-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .result-tile {
+      background: rgba(23, 33, 64, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .result-tile.is-source {
+      border-color: rgba(129, 140, 248, 0.5);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .unit-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .converted-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #67e8f9;
+      word-break: break-word;
+    }
+
+    .formula-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .converter-card {
+        padding: 24px 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="converter-card">
+    <div class="header">
+      <div class="badge">Task 3 • Web Utility</div>
+      <h1>Temperature Converter</h1>
+      <p class="subtitle">Convert between Celsius (°C), Fahrenheit (°F), and Kelvin (K)</p>
+    </div>
+
+    <form id="converterForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tempInput">Temperature Value</label>
+          <input
+            type="text"
+            inputmode="decimal"
+            id="tempInput"
+            name="tempInput"
+            placeholder="e.g. 25"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="inputUnit">Input Unit</label>
+          <select id="inputUnit" name="inputUnit">
+            <option value="C" selected>Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-convert" id="convertBtn">Convert</button>
+        <button type="button" class="btn-clear" id="clearBtn">Reset</button>
+      </div>
+    </form>
+
+    <div class="message-box" id="messageBox" role="alert" aria-live="polite"></div>
+
+    <section class="results-panel" id="resultsPanel" aria-label="Converted Temperatures">
+      <div class="results-title">Converted Outputs</div>
+      <div class="results-grid">
+        <div class="result-tile" id="tileC">
+          <div class="unit-label">Celsius (°C)</div>
+          <div class="converted-value" id="outC">--</div>
+        </div>
+        <div class="result-tile" id="tileF">
+          <div class="unit-label">Fahrenheit (°F)</div>
+          <div class="converted-value" id="outF">--</div>
+        </div>
+        <div class="result-tile" id="tileK">
+          <div class="unit-label">Kelvin (K)</div>
+          <div class="converted-value" id="outK">--</div>
+        </div>
+      </div>
+      <p class="formula-note">
+        Absolute zero limit: −273.15 °C · −459.67 °F · 0 K
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const ABSOLUTE_ZERO_C = -273.15;
+    const ABSOLUTE_ZERO_F = -459.67;
+    const ABSOLUTE_ZERO_K = 0;
+
+    const form = document.getElementById('converterForm');
+    const tempInput = document.getElementById('tempInput');
+    const inputUnit = document.getElementById('inputUnit');
+    const clearBtn = document.getElementById('clearBtn');
+    const messageBox = document.getElementById('messageBox');
+    const resultsPanel = document.getElementById('resultsPanel');
+
+    const outC = document.getElementById('outC');
+    const outF = document.getElementById('outF');
+    const outK = document.getElementById('outK');
+
+    const tileC = document.getElementById('tileC');
+    const tileF = document.getElementById('tileF');
+    const tileK = document.getElementById('tileK');
+
+    function showError(msg) {
+      messageBox.textContent = msg;
+      messageBox.classList.add('show');
+      resultsPanel.classList.remove('active');
+    }
+
+    function clearError() {
+      messageBox.textContent = '';
+      messageBox.classList.remove('show');
+    }
+
+    function formatNumber(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return Object.is(rounded, -0) ? '0' : rounded.toString();
+    }
+
+    function toCelsius(value, unit) {
+      if (unit === 'C') return value;
+      if (unit === 'F') return ((value - 32) * 5) / 9;
+      return value - 273.15;
+    }
+
+    function fromCelsius(celsius) {
+      return {
+        c: celsius,
+        f: (celsius * 9) / 5 + 32,
+        k: celsius + 273.15
+      };
+    }
+
+    function highlightUnit(unit) {
+      tileC.classList.toggle('is-source', unit === 'C');
+      tileF.classList.toggle('is-source', unit === 'F');
+      tileK.classList.toggle('is-source', unit === 'K');
+    }
+
+    function resetOutputs() {
+      clearError();
+      tempInput.value = '';
+      outC.textContent = '--';
+      outF.textContent = '--';
+      outK.textContent = '--';
+      resultsPanel.classList.remove('active');
+      highlightUnit(null);
+      tempInput.focus();
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearError();
+
+      const raw = tempInput.value.trim();
+      if (raw === '') {
+        showError('Please enter a temperature value before converting.');
+        return;
+      }
+
+      // Strictly accept optional +/- sign, digits, and optional decimal part
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(raw)) {
+        showError('Invalid input: please enter a valid numeric temperature (e.g. 25, -10.5, 300).');
+        return;
+      }
+
+      const value = Number(raw);
+      if (!Number.isFinite(value)) {
+        showError('Please enter a finite numeric temperature value.');
+        return;
+      }
+
+      const unit = inputUnit.value;
+
+      if (unit === 'C' && value < ABSOLUTE_ZERO_C) {
+        showError('Temperature cannot be below Absolute Zero (−273.15 °C).');
+        return;
+      }
+      if (unit === 'F' && value < ABSOLUTE_ZERO_F) {
+        showError('Temperature cannot be below Absolute Zero (−459.67 °F).');
+        return;
+      }
+      if (unit === 'K' && value < ABSOLUTE_ZERO_K) {
+        showError('Kelvin cannot be negative; Absolute Zero is 0 K.');
+        return;
+      }
+
+      const celsiusValue = toCelsius(value, unit);
+      if (celsiusValue < ABSOLUTE_ZERO_C) {
+        showError('Temperature cannot be below Absolute Zero (−273.15 °C).');
+        return;
+      }
+
+      const converted = fromCelsius(celsiusValue);
+
+      outC.textContent = `${formatNumber(converted.c)} °C`;
+      outF.textContent = `${formatNumber(converted.f)} °F`;
+      outK.textContent = `${formatNumber(converted.k)} K`;
+
+      highlightUnit(unit);
+      resultsPanel.classList.add('active');
+    });
+
+    tempInput.addEventListener('input', () => {
+      if (messageBox.classList.contains('show')) {
+        clearError();
+      }
+    });
+
+    clearBtn.addEventListener('click', resetOutputs);
+  </script>
+</body>
+</html>
